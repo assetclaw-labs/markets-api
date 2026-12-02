@@ -46,7 +46,7 @@ Want your collection on Markets (and so in the API)? Ask AssetClaw; we add it an
 - **New pairs:** every minute, `GET /pairs/new?limit=10` and post addresses you haven't seen. Check `/tokens/{token}/safety` before calling a new token anything but new.
 - **Live trades for one pair:** `GET /pairs/{pool}/trades?after={block:logIndex}` every few seconds.
 
-Token list every minute + whales every 30 seconds + new pairs every minute is about 5,800 requests a day: a little over Free. On Free, poll whales every minute (about 4,300 a day); Genesis holder covers the faster schedule several times over.
+Token list every minute + whales every 30 seconds + new pairs every minute is about 5,800 requests a day. That needs Genesis holder (25,000 a day). On Free (2,000 a day), pick one feed and poll it once a minute (1,440 a day), and refresh the token list every 5 minutes (288 a day).
 
 ## Dashboards and charts
 

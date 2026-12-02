@@ -4,8 +4,8 @@ Every plan gets the same data and the same endpoints. Plans differ in how many r
 
 | | Free | Genesis holder | Pro |
 |---|---|---|---|
-| Requests per minute | 30 | 150 | 600 |
-| Requests per day | 5,000 | 25,000 | 500,000 |
+| Requests per minute | 20 | 150 | 600 |
+| Requests per day | 2,000 | 25,000 | 500,000 |
 | All endpoints | Yes | Yes | Yes |
 | Whale trades | 10 minutes delayed, amounts only | Live, with wallet and transaction | Live, with wallet and transaction |
 | Webhooks | No | No | Yes |
@@ -27,7 +27,7 @@ For holders of an [AssetClaw Genesis 625](https://assetclaw.xyz/genesis-625) NFT
 
 - Get a key the same way as Free, with the wallet that holds the Claw. The plan switches on by itself; nothing else to do.
 - We check the wallet again every 10 minutes. If the Claw leaves the wallet, the key falls back to Free limits. If a Claw arrives in a wallet that already has a Free key, it moves up to Genesis holder within 10 minutes.
-- Five times the Free limits, plus the live whale feed with wallets and transactions.
+- 7 times the Free limit per minute and 12 times per day, plus the live whale feed with wallets and transactions.
 
 ## Pro (coming soon)
 

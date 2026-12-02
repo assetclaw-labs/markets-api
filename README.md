@@ -36,7 +36,7 @@ Every response looks like `{ "success": true, "data": … }`. Errors look like `
 
 | Plan | Limits | Price | Status |
 |---|---|---|---|
-| Free | 30 requests/min, 5,000/day | $0 | Open |
+| Free | 20 requests/min, 2,000/day | $0 | Open |
 | Genesis holder | 150/min, 25,000/day, live whale trades | Free with a [Genesis 625](https://assetclaw.xyz/genesis-625) Claw | Open |
 | Pro | 600/min, 500,000/day, webhooks | $49/month | Coming soon |
 
