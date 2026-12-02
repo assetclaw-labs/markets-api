@@ -42,7 +42,7 @@ Want your collection on Markets (and so in the API)? Ask AssetClaw; we add it an
 **Goal:** price commands, whale alerts and new-pair alerts in Telegram or Discord.
 
 - **Price command:** `GET /tokens?limit=200` once a minute, keep it in memory, answer `/price XYZ` from memory by `symbol` or `address`. Don't call the API on every command.
-- **Whale alerts:** every 30 seconds, `GET /whales?min=1000&limit=20`, and post trades with a `ts` newer than the last one you posted. On Free the feed is 10 minutes behind; on Genesis holder and Partner it is live and includes `trader` and `txHash` for an explorer link (`https://scan.assetchain.org/tx/{txHash}`).
+- **Whale alerts:** every 30 seconds, `GET /whales?min=1000&limit=20`, and post trades with a `ts` newer than the last one you posted. On Free the feed is 10 minutes behind; on Genesis holder it is live and includes `trader` and `txHash` for an explorer link (`https://scan.assetchain.org/tx/{txHash}`).
 - **New pairs:** every minute, `GET /pairs/new?limit=10` and post addresses you haven't seen. Check `/tokens/{token}/safety` before calling a new token anything but new.
 - **Live trades for one pair:** `GET /pairs/{pool}/trades?after={block:logIndex}` every few seconds.
 

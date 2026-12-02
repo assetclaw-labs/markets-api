@@ -2,15 +2,15 @@
 
 Every plan gets the same data and the same endpoints. Plans differ in how many requests you can make, whether whale trades are live, and (on Pro) webhooks.
 
-| | Free | Genesis holder | Partner | Pro |
-|---|---|---|---|---|
-| Requests per minute | 30 | 150 | Custom (default 300) | 600 |
-| Requests per day | 5,000 | 25,000 | Custom (default 100,000) | 500,000 |
-| All endpoints | Yes | Yes | Yes | Yes |
-| Whale trades | 10 minutes delayed, amounts only | Live, with wallet and transaction | Live, with wallet and transaction | Live, with wallet and transaction |
-| Webhooks | No | No | On request, once released | Yes |
-| Price | $0 | Free with a Genesis 625 Claw | Agreed with AssetClaw | $49/month |
-| Status | **Open** | **Open** | **Open** (on request) | **Coming soon** |
+| | Free | Genesis holder | Pro |
+|---|---|---|---|
+| Requests per minute | 30 | 150 | 600 |
+| Requests per day | 5,000 | 25,000 | 500,000 |
+| All endpoints | Yes | Yes | Yes |
+| Whale trades | 10 minutes delayed, amounts only | Live, with wallet and transaction | Live, with wallet and transaction |
+| Webhooks | No | No | Yes |
+| Price | $0 | Free with a Genesis 625 Claw | $49/month |
+| Status | **Open** | **Open** | **Coming soon** |
 
 Days run 00:00 to 24:00 UTC. Minutes are rolling 60-second windows.
 
@@ -28,15 +28,6 @@ For holders of an [AssetClaw Genesis 625](https://assetclaw.xyz/genesis-625) NFT
 - Get a key the same way as Free, with the wallet that holds the Claw. The plan switches on by itself; nothing else to do.
 - We check the wallet again every 10 minutes. If the Claw leaves the wallet, the key falls back to Free limits. If a Claw arrives in a wallet that already has a Free key, it moves up to Genesis holder within 10 minutes.
 - Five times the Free limits, plus the live whale feed with wallets and transactions.
-
-## Partner
-
-For products that build on Asset Chain: wallets (for example Owllet), NFT marketplaces (for example AssetPad), explorers, portfolio trackers and other integrations.
-
-- Ask on Telegram ([t.me/assetclaw](https://t.me/assetclaw)) with your product, what you will show, and roughly how many requests you expect.
-- AssetClaw creates the key and sets the limits to fit your traffic. The default is 300 per minute and 100,000 per day.
-- Price is agreed per partner. Many integrations that send users to Asset Chain are free.
-- Partner keys are not tied to a wallet signature. To replace a partner key, ask AssetClaw; the old one is turned off when the new one is sent.
 
 ## Pro (coming soon)
 

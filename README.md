@@ -38,7 +38,6 @@ Every response looks like `{ "success": true, "data": … }`. Errors look like `
 |---|---|---|---|
 | Free | 30 requests/min, 5,000/day | $0 | Open |
 | Genesis holder | 150/min, 25,000/day, live whale trades | Free with a [Genesis 625](https://assetclaw.xyz/genesis-625) Claw | Open |
-| Partner | Custom, set by AssetClaw | Agreed per partner | Open (on request) |
 | Pro | 600/min, 500,000/day, webhooks | $49/month | Coming soon |
 
 Details, including what each plan includes and how paying will work: [docs/plans.md](docs/plans.md).
@@ -51,5 +50,5 @@ Details, including what each plan includes and how paying will work: [docs/plans
 
 ## Contact
 
-- Partner keys and questions: Telegram [t.me/assetclaw](https://t.me/assetclaw)
+- Questions: Telegram [t.me/assetclaw](https://t.me/assetclaw)
 - Security issues: see [assetclaw-labs/security](https://github.com/assetclaw-labs/security)

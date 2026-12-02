@@ -6,7 +6,7 @@ Every keyed response carries:
 
 | Header | |
 |---|---|
-| `X-RateLimit-Plan` | `free`, `holder`, `partner` or `pro` |
+| `X-RateLimit-Plan` | `free`, `holder` or `pro` |
 | `X-RateLimit-Limit` / `X-RateLimit-Remaining` | Per minute |
 | `X-RateLimit-Limit-Day` / `X-RateLimit-Remaining-Day` | Per day (UTC) |
 | `Retry-After` | Seconds to wait, on a 429 for the per-minute limit |

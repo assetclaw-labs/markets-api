@@ -137,7 +137,7 @@ Big trades in the last 7 days.
 | `min` | Minimum USD, default 100, lowest 10 |
 | `limit` | Default 30, max 100 |
 
-Each: `ts`, `pool`, `side` (`buy`/`sell`), `usd`, `amount`, `token {address, symbol, logo}`, `quoteSymbol`. On plans with live data (Genesis holder, Partner, Pro) also `trader` and `txHash`, and no delay. On Free, trades show up 10 minutes after they happen. The response has `holder` (live or not) and `delayedMinutes`.
+Each: `ts`, `pool`, `side` (`buy`/`sell`), `usd`, `amount`, `token {address, symbol, logo}`, `quoteSymbol`. On plans with live data (Genesis holder, Pro) also `trader` and `txHash`, and no delay. On Free, trades show up 10 minutes after they happen. The response has `holder` (live or not) and `delayedMinutes`.
 
 ### `GET /chain`
 Asset Chain overview: `tvl`, `tvlChange`, DEX `volume24h`, `trades24h`, `traders24h`, liquidity, `stablecoins`, `nftCollections`, `latestBlock`, 30 days of daily volume, `protocols` (from DefiLlama) and the `pulse` score (0–100 activity score with `history`).
