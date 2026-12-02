@@ -18,7 +18,7 @@ Days run 00:00 to 24:00 UTC. Minutes are rolling 60-second windows.
 
 For trying the API, side projects, small bots and dashboards.
 
-- Go to [assetclaw.xyz/markets/developers](https://assetclaw.xyz/markets/developers), connect any wallet and sign the free message.
+- Go to [assetclaw.xyz/markets/developers](https://assetclaw.xyz/markets/developers), accept the [terms of use](terms.md), connect any wallet and sign the free message.
 - One live key per wallet. Signing again gives you a new key and turns the old one off (use this if a key leaks).
 
 ## Genesis holder

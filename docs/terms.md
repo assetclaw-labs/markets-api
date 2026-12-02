@@ -1,6 +1,6 @@
 # Terms of use (short version)
 
-By using an AssetClaw Markets API key you agree to the following.
+Version 1. You accept these terms when you get a key: the message your wallet signs says "I accept the AssetClaw Markets API terms (v1)." Using a key means you agree to the following.
 
 1. **Data, not advice.** The data is read from Asset Chain as is. Prices come from Asset Chain Swap trades and can be wrong or misleading, especially for tokens with little liquidity. Nothing here is financial advice. Safety checks show what could be checked; they never mean a token is safe.
 2. **Your key is yours.** Keep it secret. You are responsible for requests made with it. If it leaks, replace it on the developers page.

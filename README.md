@@ -14,7 +14,7 @@ It is the same data that powers [AssetClaw Markets](https://assetclaw.xyz/market
 
 ## Quick start
 
-1. Open [assetclaw.xyz/markets/developers](https://assetclaw.xyz/markets/developers), connect a wallet and sign the free message (no gas, no funds move). You get a key like `ac_live_3f9a…`. It is shown **once**, so save it.
+1. Open [assetclaw.xyz/markets/developers](https://assetclaw.xyz/markets/developers), tick the [terms of use](docs/terms.md), connect a wallet and sign the free message (no gas, no funds move). You get a key like `ac_live_3f9a…`. It is shown **once**, so save it.
 2. Send it in the `x-api-key` header:
 
 ```bash
