@@ -59,7 +59,7 @@ Main fields per token:
 | `tradable`, `hidden` | `hidden` = spam/lookalike, hidden on the website |
 
 ### `GET /tokens/{address}`
-One token with the fields above, plus `extremes` (all-time high and low of the main pair from daily candles: `high {price, at}`, `low {price, at}`, `quote`, `usd` = prices are in USD because the pair is against a stablecoin, `since`), plus `pairsList`: every pool it trades in, with `liquidityUsd`, `volume24h`, `trades24h`, `fee`, `name` (e.g. `xRWA/USDT`) and `lock` (liquidity lock: `locked`, `status`, `nextUnlockAt`, `daysLeft`, `positions`).
+One token with the fields above, plus `extremes` (all-time high and low of the main pair from daily candles: `high {price, at}`, `low {price, at}`, `quote`, `usd` = prices are in USD because the pair is against a stablecoin, `since`), plus `bridge` for bridged tokens (`in7d`, `out7d`, `net7d` in tokens and USD, same for 30 days; `null` for tokens without a bridge), plus `pairsList`: every pool it trades in, with `liquidityUsd`, `volume24h`, `trades24h`, `fee`, `name` (e.g. `xRWA/USDT`) and `lock` (liquidity lock: `locked`, `status`, `nextUnlockAt`, `daysLeft`, `positions`).
 
 ### `GET /tokens/{address}/safety`
 Plain-language checks. Never says "safe": it says what we could and couldn't check.
@@ -145,7 +145,7 @@ Big trades in the last 7 days.
 Each: `ts`, `pool`, `side` (`buy`/`sell`), `usd`, `amount`, `token {address, symbol, logo}`, `quoteSymbol`. On plans with live data (Genesis holder, Pro) also `trader` and `txHash`, and no delay. On Free, trades show up 10 minutes after they happen. The response has `holder` (live or not) and `delayedMinutes`.
 
 ### `GET /chain`
-Asset Chain overview: `tvl`, `tvlChange`, DEX `volume24h`, `trades24h`, `traders24h`, liquidity, `stablecoins`, `nftCollections`, `latestBlock`, 30 days of daily volume, `protocols` (from DefiLlama) and the `pulse` score (0–100 activity score with `history`).
+Asset Chain overview: `bridge` (tokens bridged into / out of Asset Chain: `d1`, `d7`, `d30` each with `inUsd`, `outUsd`, `netUsd`, `moves`, `wallets`; plus `days` (30 days of `inUsd`/`outUsd`) and `byToken` (7 days per bridged token); `tracked` lists the tokens: USDT, USDC, WNT, xRWA, BTC), `tvl`, `tvlChange`, DEX `volume24h`, `trades24h`, `traders24h`, liquidity, `stablecoins`, `nftCollections`, `latestBlock`, 30 days of daily volume, `protocols` (from DefiLlama) and the `pulse` score (0–100 activity score with `history`).
 
 ### `GET /updates?limit=30&token={address}`
 Events: new pairs, whale trades, unlocks, liquidity locks ending, newly verified projects, Pulse moves, and posts by verified projects and AssetClaw. Each: `id`, `type` (`pair`, `whale`, `unlock`, `lock`, `verified`, `pulse`, `post`, `assetclaw`), `ts`, `token`, `symbol`, `title`, `body`, `link`.
