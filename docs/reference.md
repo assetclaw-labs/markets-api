@@ -55,21 +55,26 @@ Main fields per token:
 | `holders`, `totalSupply`, `circulatingSupply`, `maxSupply` | |
 | `category`, `description`, `issuer`, `website`, `twitter`, `telegram`, `represents` | Profile (RWAs: what the token represents) |
 | `verified`, `boosted`, `revoked` | Verified profile; paid boost; verification removed for a scam |
-| `safetyLevel` | `high`, `medium`, `watch`, `low` (see `/safety`) |
+| `safetyLevel`, `safetyScore` | `high`, `medium`, `watch`, `low`, and a 0–100 score (see `/safety`) |
 | `tradable`, `hidden` | `hidden` = spam/lookalike, hidden on the website |
 
 ### `GET /tokens/{address}`
-One token with the fields above plus `pairsList`: every pool it trades in, with `liquidityUsd`, `volume24h`, `trades24h`, `fee`, `name` (e.g. `xRWA/USDT`) and `lock` (liquidity lock: `locked`, `status`, `nextUnlockAt`, `daysLeft`, `positions`).
+One token with the fields above, plus `extremes` (all-time high and low of the main pair from daily candles: `high {price, at}`, `low {price, at}`, `quote`, `usd` = prices are in USD because the pair is against a stablecoin, `since`), plus `pairsList`: every pool it trades in, with `liquidityUsd`, `volume24h`, `trades24h`, `fee`, `name` (e.g. `xRWA/USDT`) and `lock` (liquidity lock: `locked`, `status`, `nextUnlockAt`, `daysLeft`, `positions`).
 
 ### `GET /tokens/{address}/safety`
 Plain-language checks. Never says "safe": it says what we could and couldn't check.
 
 ```json
-{ "level": "medium", "verdict": "…",
+{ "score": 82, "level": "watch", "verdict": "One thing to watch",
+  "tax": { "buy": 0, "sell": 0 },
   "checks": [ { "status": "good|warn|bad|unknown|info", "text": "Liquidity locked for 182 more days" } ],
   "topHolders": [ { "address": "0x…", "share": 12.4, "contract": false, "name": null } ],
   "at": "2026-12-02T08:00:00Z" }
 ```
+
+- `score`: 0–100. 100 minus 30 for each red flag (`bad`), 10 for each warning, and 3 for each thing that couldn't be checked (at most 15). Any red flag caps it at 49. A high score means no problems were found, not that a token is safe.
+- `tax`: buy and sell tax in %, **measured**: a read-only simulated transfer from the pool (buy) and from a real holder to the pool (sell). Nothing is sent. `null` when it couldn't be measured.
+- Checks include: sell quote (can it be sold), verified code, owner / renounced, upgradeable, mint / pause / blacklist / tax-change / max-sell powers, liquidity, liquidity lock (with days left), liquidity burned to the dead wallet, measured tax, burned supply, holder spread, age. Each has a `key` (e.g. `tax`, `lock`, `burned_lp`, `holders`) so apps can pick the ones they show.
 
 ### `GET /tokens/{address}/unlocks`
 `{ upcoming: [], past: [], vesting: [] }`. Unlocks have `at`, `amount`, `pctOfSupply`, `label`. Vesting entries are contracts holding the token with their live balance.
