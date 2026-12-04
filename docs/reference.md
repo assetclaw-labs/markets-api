@@ -7,7 +7,8 @@ All endpoints are `GET` and need your key in the `x-api-key` header (`?apikey=` 
 - [Account](#account): `/`, `/plans`, `/me`
 - [Tokens](#tokens): `/tokens`, `/tokens/{address}`, `/tokens/{address}/safety`, `/tokens/{address}/unlocks`
 - [History and point-in-time](#history-and-point-in-time): `/tokens/{address}?at=`, `/tokens/{address}/history`
-- [Signed responses](#signed-responses): `/signing-key`
+- [Signed responses](#signed-responses): `/signing-key`, post-quantum signatures
+- [Genesis 625 holder check](#genesis-625-holder-check): `/genesis/holders/{wallet}`
 - [Pairs and trades](#pairs-and-trades): `/pairs/new`, `/pairs/{pool}`, `/pairs/{pool}/trades`, `/pairs/{pool}/stats`, `/pairs/{pool}/candles`
 - [Wallets](#wallets): `/portfolio/{wallet}`
 - [Market activity](#market-activity): `/whales`, `/chain`, `/updates`, `/unlocks`, `/boosts`
@@ -126,8 +127,19 @@ AssetClaw-Response-v1
 <X-AssetClaw-Body-SHA256>
 ```
 
+### Post-quantum signatures (ML-DSA-65)
+
+Ed25519 is not safe against a future quantum computer. For evidence you want to keep for years, ask for a **post-quantum signature** too: **ML-DSA-65** (NIST FIPS 204, pure mode, empty context), over the same four-line message. Send the request header `x-assetclaw-pq: 1` (or add `pq=1` to the query; it is then part of the signed path) and two more headers come back:
+
+| Header | |
+|---|---|
+| `X-AssetClaw-PQ-Signature` | ML-DSA-65 signature, base64 (3,309 bytes) |
+| `X-AssetClaw-PQ-Key-Id` | Which post-quantum key (matches `postQuantum.kid` below) |
+
+It's opt-in because the signature adds about 4.4 KB to each response. The [Genesis 625 holder check](#genesis-625-holder-check) always carries it. Any FIPS 204 library can check it, e.g. `@noble/post-quantum` in JavaScript: `ml_dsa65.verify(signature, message, publicKey)`.
+
 ### `GET /signing-key`
-No key needed. Returns `alg` (`Ed25519`), `kid`, `publicKeyPem` and `publicKeyBase64` (the raw 32-byte key). To keep evidence, store the **raw body exactly as received** (not re-serialised JSON) with the four headers and the request path.
+No key needed. Returns `alg` (`Ed25519`), `kid`, `publicKeyPem` and `publicKeyBase64` (the raw 32-byte key), plus `postQuantum`: `alg` (`ML-DSA-65`), `kid` and `publicKeyBase64` (the raw 1,952-byte key). To keep evidence, store the **raw body exactly as received** (not re-serialised JSON) with the four headers and the request path.
 
 Checking a response in Node.js:
 
@@ -137,6 +149,23 @@ const sha = crypto.createHash("sha256").update(body).digest("hex");          // 
 const msg = ["AssetClaw-Response-v1", signedAt, path, sha].join("\n");
 const ok = sha === bodySha256 && crypto.verify(null, Buffer.from(msg), publicKeyPem, Buffer.from(signature, "base64"));
 ```
+
+---
+
+## Genesis 625 holder check
+
+### `GET /genesis/holders/{wallet}`
+Does this wallet hold an AssetClaw Genesis 625 NFT? For apps that give Genesis holders a perk. AssetClaw reads `balanceOf` on Asset Chain **at a stated block**, and the answer is **always signed with Ed25519 and ML-DSA-65**, so you can store it as proof that the wallet held a Claw at that block, even years later.
+
+| Field | |
+|---|---|
+| `wallet`, `collection`, `name`, `chainId` | The wallet asked about, the Genesis 625 contract (`0x518673e084a25c0d2a186794f4da0f87543ac0e2`), its name, Asset Chain (42420) |
+| `holder` | `true` when it holds at least one Claw |
+| `claws` | How many it holds |
+| `block`, `checkedAt` | The Asset Chain block the balance was read at, and when |
+| `tokenIds` | Which Claws, from AssetClaw's index of the collection (can trail the chain by a few minutes; `claws` is the authoritative count) |
+
+Answers are cached for 60 seconds per wallet. Ownership can change at any time, so check again when it matters (e.g. at the start of each points season), and keep the signed answer with the result.
 
 ---
 

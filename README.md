@@ -47,7 +47,8 @@ Details, including what each plan includes and how paying will work: [docs/plans
 - Keep your key on your server. Anyone with the key can use your limits. If it leaks, sign again on the developers page to get a new one; the old one stops working at once.
 - Data comes straight from the chain. Prices come from Asset Chain Swap trades, so a token with very little liquidity can have a misleading price; the `thinLiquidity` flag tells you when.
 - **History and "as of" queries:** every token's figures are saved hourly, so `GET /tokens/{address}?at={time}` gives the same answer whenever you ask. See [History and point-in-time](docs/reference.md#history-and-point-in-time).
-- **Signed responses:** every keyed response carries an Ed25519 signature you can store as evidence. See [Signed responses](docs/reference.md#signed-responses).
+- **Signed responses:** every keyed response carries an Ed25519 signature you can store as evidence, and a post-quantum **ML-DSA-65** signature on request. See [Signed responses](docs/reference.md#signed-responses).
+- **Genesis 625 holder check:** `GET /genesis/holders/{wallet}`, signed with both, for apps giving holders a perk. See [Genesis 625 holder check](docs/reference.md#genesis-625-holder-check).
 - **Status:** live uptime at [assetclaw.xyz/status](https://assetclaw.xyz/status).
 - This is data, not financial advice. See [docs/terms.md](docs/terms.md).
 
