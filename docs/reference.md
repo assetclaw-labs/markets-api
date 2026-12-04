@@ -6,6 +6,8 @@ All endpoints are `GET` and need your key in the `x-api-key` header (`?apikey=` 
 
 - [Account](#account): `/`, `/plans`, `/me`
 - [Tokens](#tokens): `/tokens`, `/tokens/{address}`, `/tokens/{address}/safety`, `/tokens/{address}/unlocks`
+- [History and point-in-time](#history-and-point-in-time): `/tokens/{address}?at=`, `/tokens/{address}/history`
+- [Signed responses](#signed-responses): `/signing-key`
 - [Pairs and trades](#pairs-and-trades): `/pairs/new`, `/pairs/{pool}`, `/pairs/{pool}/trades`, `/pairs/{pool}/stats`, `/pairs/{pool}/candles`
 - [Wallets](#wallets): `/portfolio/{wallet}`
 - [Market activity](#market-activity): `/whales`, `/chain`, `/updates`, `/unlocks`, `/boosts`
@@ -81,6 +83,63 @@ Plain-language checks. Never says "safe": it says what we could and couldn't che
 
 ---
 
+## History and point-in-time
+
+Live figures (price, volume, liquidity, holders, market cap) are also saved **every hour, on the hour (UTC)** for every listed token, together with the Asset Chain block the data was read at. History starts on **4 December 2026**, when snapshots began; price and volume before that can be rebuilt from [candles](#get-pairspoolcandles).
+
+### `GET /tokens/{address}?at={time}`
+A token's figures **as of** a past time. `at` is unix seconds, unix milliseconds or an ISO date (`2026-12-05T12:00:00Z`). The answer is the same whenever you ask, so a result can be checked later.
+
+| Field | |
+|---|---|
+| `at` | The time you asked for (ISO) |
+| `snapshot` | The hourly snapshot at or before `at`: `hour`, `takenAt`, `block`, `priceUsd`, `priceSource`, `volume24h`, `trades24h`, `liquidityUsd`, `holders`, `marketCap`, `fdv`, `totalSupply`, `mainPool`; plus `ageSeconds` = how long before `at` it was taken. `null` if `at` is before history starts |
+| `snapshotsFrom` | When this token's history starts |
+| `mainPool`, `quote`, `quoteIsUsd` | The pool used for the trade data below, its other token, and whether that is a stablecoin (prices then in USD) |
+| `lastTrade` | The main pool's last trade at or before `at`: `ts`, `block`, `txHash`, `logIndex`, `price` (this token, in the quote token), `priceUsd` (when `quoteIsUsd`), `usd` (trade size) |
+| `candle5m` | The 5-minute candle containing `at`, in this token's price (`o`, `h`, `l`, `c`, `volUsd`, `trades`); `null` when nothing traded in those 5 minutes or after 30 days (5-minute candles are kept 30 days) |
+
+**For settlement:** a single trade in a thin pool can move the price. Settle on a median or average over a window (e.g. the `1h` candles of `/pairs/{pool}/candles`), and check `snapshot.liquidityUsd` at the observation time before trusting a price.
+
+### `GET /tokens/{address}/history`
+Hourly snapshots, oldest first. `from` and `to`: unix seconds, unix ms or ISO (default: the last 7 days); `limit`: default 168, max 2000. Each row has the `snapshot` fields above.
+
+---
+
+## Signed responses
+
+Every response that needs a key is signed by AssetClaw, so you can store it and later prove the figures came from AssetClaw unchanged. Four headers come with each response:
+
+| Header | |
+|---|---|
+| `X-AssetClaw-Signature` | Ed25519 signature, base64 |
+| `X-AssetClaw-Signed-At` | When it was signed (ISO) |
+| `X-AssetClaw-Key-Id` | Which signing key (matches `kid` below) |
+| `X-AssetClaw-Body-SHA256` | SHA-256 (hex) of the exact response body bytes |
+
+The signed message is four lines joined with `\n`:
+
+```
+AssetClaw-Response-v1
+<X-AssetClaw-Signed-At>
+<request path and query, e.g. /v1/tokens/0x…?at=1765000000 (any apikey parameter removed)>
+<X-AssetClaw-Body-SHA256>
+```
+
+### `GET /signing-key`
+No key needed. Returns `alg` (`Ed25519`), `kid`, `publicKeyPem` and `publicKeyBase64` (the raw 32-byte key). To keep evidence, store the **raw body exactly as received** (not re-serialised JSON) with the four headers and the request path.
+
+Checking a response in Node.js:
+
+```js
+const crypto = require("crypto");
+const sha = crypto.createHash("sha256").update(body).digest("hex");          // body: the raw text
+const msg = ["AssetClaw-Response-v1", signedAt, path, sha].join("\n");
+const ok = sha === bodySha256 && crypto.verify(null, Buffer.from(msg), publicKeyPem, Buffer.from(signature, "base64"));
+```
+
+---
+
 ## Pairs and trades
 
 ### `GET /pairs/new?limit=20`
@@ -110,7 +169,7 @@ For windows `5m`, `1h`, `6h`, `24h`: `change`, `txns`, `buys`, `sells`, `volume`
 | `limit` | Default 300, max 2000 |
 | `from` | Unix seconds: candles from this time on |
 
-Each candle: `t`, `o`, `h`, `l`, `c` (price of token1 in token0 terms, as `price1Per0`), `volUsd`, `trades`. 5-minute candles are kept for 30 days; `1h` and `1d` for the life of the pool.
+Each candle: `t`, `o`, `h`, `l`, `c` (price of token1 in token0 terms, as `price1Per0`), `volUsd` (USD traded in the candle), `trades` (number of trades in the candle). 5-minute candles are kept for 30 days; `1h` and `1d` for the life of the pool.
 
 ---
 
