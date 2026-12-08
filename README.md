@@ -1,5 +1,7 @@
 # AssetClaw Markets API
 
+[![mcptry](https://mcptry.com/badge/io.github.sachstoshinakamoto/markets)](https://mcptry.com/servers/io.github.sachstoshinakamoto/markets)
+
 Asset Chain data for wallets, NFT marketplaces, bots and dashboards: token prices, pairs, trades, candles, safety checks, whale trades, unlocks, NFT collections and wallet portfolios.
 
 It is the same data that powers [AssetClaw Markets](https://assetclaw.xyz/markets), read from Asset Chain (chain ID 42420) and Asset Chain Swap. Read-only JSON over HTTPS.
