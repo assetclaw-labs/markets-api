@@ -15,7 +15,7 @@ Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain i
 
 ## ChatGPT
 
-1. Turn on developer mode: **Settings → Apps → Advanced**, then **Add custom MCP server**.
+1. Turn on developer mode: **Settings → Apps (or Plugins) → Advanced**, then **Add custom MCP server**.
 2. Name it **AssetClaw** and paste `https://api.assetclaw.xyz/mcp` as the Server URL.
 3. Set **Authentication: None**, accept the notice and add it. AssetClaw installs as a plugin you can manage or remove anytime.
 
