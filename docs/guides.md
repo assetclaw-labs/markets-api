@@ -6,6 +6,7 @@ Short recipes for the most common uses. All examples use `https://api.assetclaw.
 - [NFT marketplaces (collections, sales, owners)](#nft-marketplaces)
 - [Telegram and Discord bots (prices, whales, new pairs)](#bots)
 - [Dashboards and charts](#dashboards-and-charts)
+- [Prediction markets and automatic settlement](#prediction-markets)
 - [Token projects (check how your token shows)](#token-projects)
 
 ---
@@ -51,8 +52,20 @@ Token list every minute + whales every 30 seconds + new pairs every minute is ab
 ## Dashboards and charts
 
 - **Chain overview:** `GET /chain` (TVL, DEX volume, traders, stablecoins, protocols, Pulse score). It changes about once a minute.
-- **Charts:** `GET /pairs/{pool}/candles?interval=1h&limit=500`. Candles are in the pool's `price1Per0`; if your token is `token1`, show `1 / price`. Use `from` (unix seconds) to load only new candles.
+- **Charts:** `GET /tokens/{address}/candles?interval=1h&limit=500` gives a token's chart in US dollars, already the right way round and converted candle by candle. Use `from` to load only new candles.
 - **Top lists:** `GET /tokens?sort=change` for gainers, `sort=volume`, `sort=liquidity`, `sort=new`. Skip tokens with `thinLiquidity: true` for "top gainers": a $50 pool can move 500% on one trade.
+
+## Prediction markets
+
+**Goal:** list every Asset Chain token as a market, show its chart, and settle automatically from AssetClaw's prices.
+
+1. **Every token:** `GET /tokens?limit=500` (page with `offset` if `total` is larger). Skip `hidden` tokens (already left out) and think twice about tokens with `thinLiquidity: true` or `priceSource: "reference"`: their price is easy to move or doesn't come from Asset Chain.
+2. **Chart per token:** `GET /tokens/{address}/candles?interval=1h&limit=168` for 7 days in USD.
+3. **When you create a market,** write the settlement rule with the token address, the pool (`mainPool` from step 1), the time and the window, e.g. "xRWA's `/tokens/0x02af…/price?at=2026-12-31T12:00:00Z&window=1h&pool=0xd313…` `priceUsd`".
+4. **At settlement time,** call that address. Settle only when `complete` and `settleable` are `true`. If `complete` is false, ask again a minute later; if a flag is set, fall back to your dispute or refund rule.
+5. **Keep the proof:** store the raw body with the `X-AssetClaw-*` signature headers. Anyone can check it later with `GET /signing-key`.
+
+Settlement needs few requests (one per market), but if you also poll charts for many tokens, ask AssetClaw for a partner key with higher limits.
 
 ## Token projects
 

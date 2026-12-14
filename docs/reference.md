@@ -2,11 +2,12 @@
 
 Base URL: `https://api.assetclaw.xyz/v1`
 
-All endpoints are `GET` and need your key in the `x-api-key` header (`?apikey=` also works for quick tests in a browser; don't use it in production, URLs end up in logs). Addresses are `0x…` and case does not matter; the API returns them in lower case. Times are ISO 8601 in UTC. USD values are numbers, not strings. A value that isn't known is `null`.
+All endpoints are `GET` and need your key in the `x-api-key` header. Only the header works: a key in the web address (`?apikey=`) is refused, because addresses end up in logs. Addresses are `0x…` and case does not matter; the API returns them in lower case. Times are ISO 8601 in UTC. USD values are numbers, not strings. A value that isn't known is `null`.
 
 - [Account](#account): `/`, `/plans`, `/me`
 - [Tokens](#tokens): `/tokens`, `/tokens/{address}`, `/tokens/{address}/safety`, `/tokens/{address}/unlocks`
-- [History and point-in-time](#history-and-point-in-time): `/tokens/{address}?at=`, `/tokens/{address}/history`
+- [Token charts](#token-charts): `/tokens/{address}/candles` (in USD)
+- [History and point-in-time](#history-and-point-in-time): `/tokens/{address}?at=`, `/tokens/{address}/history`, `/tokens/{address}/price` (settlement price)
 - [Signed responses](#signed-responses): `/signing-key`, post-quantum signatures
 - [Genesis 625 holder check](#genesis-625-holder-check): `/genesis/holders/{wallet}`
 - [Pairs and trades](#pairs-and-trades): `/pairs/new`, `/pairs/{pool}`, `/pairs/{pool}/trades`, `/pairs/{pool}/stats`, `/pairs/{pool}/candles`
@@ -36,13 +37,16 @@ Your key's plan, limits and usage.
 ## Tokens
 
 ### `GET /tokens`
-Every token on AssetClaw Markets with market data.
+Every token on AssetClaw Markets with market data (tokens hidden as spam or lookalikes are left out).
 
 | Query | Default | |
 |---|---|---|
-| `sort` | `volume` | `volume`, `liquidity`, `change` (24h), `new` |
+| `sort` | `volume` | `volume`, `mcap`, `liquidity`, `change` (24h), `new`, `trades` |
 | `category` | all | `rwa`, `stablecoin`, `depin`, `memecoin`, `platform`, `other` |
-| `limit` | 50 | Max 200 |
+| `limit` | 50 | Max 500 |
+| `offset` | 0 | Skip this many, to page through |
+
+The response has `total` (how many tokens match), `offset`, `limit` and `indexedToBlock`. To get **every** token: ask with `limit=500`, and if `total` is larger, ask again with `offset=500`, and so on. The order is stable (ties are broken by address).
 
 Main fields per token:
 
@@ -50,11 +54,12 @@ Main fields per token:
 |---|---|
 | `address`, `symbol`, `name`, `decimals`, `logo` | |
 | `priceUsd` | From the deepest pool. `null` if there is no sensible price |
+| `priceSource` | `pool` (from Asset Chain Swap trades) or `reference` (a CoinGecko/DefiLlama price for an official bridged token with no real pool yet; not an Asset Chain price) |
 | `change24h`, `change7d` | Percent |
 | `volume24h`, `trades24h`, `buys24h`, `sells24h` | All pools of the token |
 | `liquidityUsd`, `pairs`, `mainPool` | `mainPool` = address of the deepest pool |
 | `marketCap`, `fdv` | `null` when `thinLiquidity` is true |
-| `thinLiquidity` | Less than $500 in its pools: treat the price with care |
+| `thinLiquidity` | Less than $500 in its pools: treat the price with care. Always `false` for `priceSource: reference`, so check both |
 | `holders`, `totalSupply`, `circulatingSupply`, `maxSupply` | |
 | `category`, `description`, `issuer`, `website`, `twitter`, `telegram`, `represents` | Profile (RWAs: what the token represents) |
 | `verified`, `boosted`, `revoked` | Verified profile; paid boost; verification removed for a scam |
@@ -84,6 +89,33 @@ Plain-language checks. Never says "safe": it says what we could and couldn't che
 
 ---
 
+## Token charts
+
+### `GET /tokens/{address}/candles`
+A token's price chart **in US dollars**, ready to draw: the same chart as the token page on AssetClaw Markets.
+
+| Query | Default | |
+|---|---|---|
+| `interval` | `1h` | `1m`, `5m`, `15m`, `30m`, `1h`, `6h`, `1d` |
+| `from`, `to` | | Unix seconds, unix ms or ISO date |
+| `limit` | 300 | Max 2000 (the newest `limit` candles between `from` and `to`) |
+| `currency` | `usd` | `usd`, or `quote` for the price in the pair's other token |
+| `pool` | main pair | Chart this pool of the token instead |
+
+What it does for you: it picks the token's main pair (against USDT first, then USDC, then the deepest pool), turns the pool's price round when the token is the pool's second token, and, when the pair is not against a USD stablecoin (SHALOM/xRWA, say), multiplies **each candle** by the other token's dollar price at that candle's end, read from that token's own stablecoin pool.
+
+```json
+{ "success": true, "token": "0xf20f…", "symbol": "SHALOM", "interval": "1h",
+  "pool": "0x4fc8…", "pair": "SHALOM/xRWA", "quote": "0x02af…", "quoteSymbol": "xRWA",
+  "currency": "USD", "priceSource": "pool", "thinLiquidity": false, "liquidityUsd": 1087.6,
+  "conversion": { "via": "0xd313…", "method": "each candle x xRWA's dollar price at the candle's end…", "dropped": 0 },
+  "data": [ { "t": "2026-12-14T06:00:00.000Z", "o": 0.0000437, "h": 0.0000437, "l": 0.0000425, "c": 0.0000437, "volUsd": 13.44, "trades": 2, "quoteUsd": 0.00148 } ] }
+```
+
+Candles only exist for periods with trades: a quiet hour has no candle (carry the last close forward if you draw a line). A token with no pool (`priceSource: reference`) has an empty `data` and a `note`. 5-minute candles are kept 30 days; `1h` and `1d` for the life of the pool.
+
+---
+
 ## History and point-in-time
 
 Live figures (price, volume, liquidity, holders, market cap) are also saved **every hour, on the hour (UTC)** for every listed token, together with the Asset Chain block the data was read at. History starts on **4 December 2026**, when snapshots began; price and volume before that can be rebuilt from [candles](#get-pairspoolcandles).
@@ -100,7 +132,36 @@ A token's figures **as of** a past time. `at` is unix seconds, unix milliseconds
 | `lastTrade` | The main pool's last trade at or before `at`: `ts`, `block`, `txHash`, `logIndex`, `price` (this token, in the quote token), `priceUsd` (when `quoteIsUsd`), `usd` (trade size) |
 | `candle5m` | The 5-minute candle containing `at`, in this token's price (`o`, `h`, `l`, `c`, `volUsd`, `trades`); `null` when nothing traded in those 5 minutes or after 30 days (5-minute candles are kept 30 days) |
 
-**For settlement:** a single trade in a thin pool can move the price. Settle on a median or average over a window (e.g. the `1h` candles of `/pairs/{pool}/candles`), and check `snapshot.liquidityUsd` at the observation time before trusting a price.
+**For settlement:** a single trade in a thin pool can move the price. Use [`/tokens/{address}/price`](#get-tokensaddressprice) below, which averages over a window and says when a price shouldn't be settled on.
+
+### `GET /tokens/{address}/price`
+A **dollar price at a given time, made for settling** prediction markets, bets, loans or rewards automatically.
+
+| Query | Default | |
+|---|---|---|
+| `at` | now | Unix seconds, unix ms or ISO date |
+| `window` | `1h` | `5m` to `7d`, e.g. `30m`, `1h`, `4h`, `1d`: the period before `at` that is averaged |
+| `pool` | main pool | Settle on this pool. Recommended: name the pool in your market's rules |
+
+| Field | |
+|---|---|
+| `priceUsd`, `method` | The figure to settle on: the time-weighted average (`twap`) over the window; `last` when there is no price in the window |
+| `twap`, `vwap`, `median`, `last` | Time-weighted average, volume-weighted average and median of the window's trades, and the price at `at` |
+| `trades`, `volumeUsd`, `lastTradeAt`, `secondsSinceLastTrade`, `spreadPct`, `coveragePct` | What the price rests on |
+| `settleable` | `true` when none of the `flags` below is set |
+| `flags` | Don't settle on it: `thin_liquidity` (under $500), `incomplete` (AssetClaw hasn't recorded every trade up to `at` yet; ask again shortly), `no_price`, `no_usd_route`, `reference_price` (no pool: a price from outside Asset Chain) |
+| `warnings` | Worth a look: `no_trades_in_window`, `few_trades` (under 3), `price_spread` (trades more than 10% apart), `partial_coverage`, `truncated` |
+| `complete` | All trades up to `at` are recorded. Once `true`, the answer for that `at` never changes |
+| `pool`, `poolChosenBy`, `quote`, `quoteSymbol`, `quoteIsUsd`, `usdVia` | Which pool was used and why (the main pool in the hourly snapshot at `at`, so it is fixed for that hour), its other token, and the stablecoin pool used to turn it into dollars |
+| `liquidityUsd`, `snapshot` | Liquidity in all its pools from the hourly snapshot at or before `at` |
+| `evidence` | `lastTradeBeforeWindow` and the window's trades (up to 100): `ts`, `block`, `txHash`, `logIndex`, `price` (in the quote token), `usd`. Anyone can check them on the Asset Chain explorer |
+
+The answer is [signed](#signed-responses): keep the raw body and the signature headers with the result as proof of what was settled on. For evidence you keep for years, add `x-assetclaw-pq: 1` for the post-quantum signature too.
+
+```bash
+curl -H "x-api-key: $ASSETCLAW_API_KEY" \
+  "https://api.assetclaw.xyz/v1/tokens/0x02afe9989d86a0357fbb238579fe035dc17bcab0/price?at=2026-12-31T12:00:00Z&window=1h"
+```
 
 ### `GET /tokens/{address}/history`
 Hourly snapshots, oldest first. `from` and `to`: unix seconds, unix ms or ISO (default: the last 7 days); `limit`: default 168, max 2000. Each row has the `snapshot` fields above.
@@ -191,14 +252,15 @@ Each trade: `ts`, `block`, `logIndex`, `txHash`, `amount0`, `amount1` (negative 
 For windows `5m`, `1h`, `6h`, `24h`: `change`, `txns`, `buys`, `sells`, `volume`, `buyVol`, `sellVol`, `buyers`, `sellers`, `makers`. Pass `base` = the token you care about so buys and price direction are from its side.
 
 ### `GET /pairs/{pool}/candles`
+The raw candles of one pool. For a token's own price in dollars, use [`/tokens/{address}/candles`](#get-tokensaddresscandles).
 
 | Query | |
 |---|---|
 | `interval` | `1m`, `5m`, `15m`, `30m`, `1h` (default), `6h`, `1d` |
 | `limit` | Default 300, max 2000 |
-| `from` | Unix seconds: candles from this time on |
+| `from`, `to` | Unix seconds, unix ms or ISO date |
 
-Each candle: `t`, `o`, `h`, `l`, `c` (price of token1 in token0 terms, as `price1Per0`), `volUsd` (USD traded in the candle), `trades` (number of trades in the candle). 5-minute candles are kept for 30 days; `1h` and `1d` for the life of the pool.
+Each candle: `t`, `o`, `h`, `l`, `c` (the price of **token0 in token1 units**, `price1Per0`: for an xRWA/SHALOM pool, how many SHALOM one xRWA buys; for token1's price use `1 / price`, and swap high and low), `volUsd` (USD traded in the candle), `trades` (number of trades in the candle). 5-minute candles are kept for 30 days; `1h` and `1d` for the life of the pool.
 
 ---
 
