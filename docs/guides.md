@@ -68,7 +68,7 @@ Token list every minute + whales every 30 seconds + new pairs every minute is ab
 
 **Small pools move on small trades.** Use a window of an hour or more, and look at `trades` and `warnings` in the answer before you settle.
 
-Settlement needs few requests (one per market), but if you also poll charts for many tokens, ask AssetClaw for a partner key with higher limits.
+Settlement needs only one request per market. To follow many tokens live, use the price stream instead of polling charts.
 
 ## Token projects
 
