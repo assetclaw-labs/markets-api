@@ -136,7 +136,7 @@ What you receive:
 
 Each event's `data` is `{ "body": "<JSON text>", "sig": { "signedAt", "keyId", "sha256", "signature" } }`. Parse `body` to get `{ type, seq, at, data: [ { token, symbol, priceUsd, priceSource, thinLiquidity, liquidityUsd, priceUpdatedAt } ] }`. `sig` is an Ed25519 signature over the same four-line message as [signed responses](#signed-responses), with `body` as the body and this request's path (for example `/v1/stream/prices?tokens=0x...`). `seq` only goes up, so you can tell if an event is missing.
 
-Limits: open streams per key are Free 1, Genesis holder 2, Partner 5 (more opens get `429`). Opening a stream counts as one request. A stream ends after 6 hours, so reconnect when it closes; the first event after reconnecting is a fresh `snapshot`.
+Limits: open streams per key are Free 1 and Genesis holder 2 (more opens get `429`). Opening a stream counts as one request. A stream ends after 6 hours, so reconnect when it closes; the first event after reconnecting is a fresh `snapshot`.
 
 Browsers' built-in `EventSource` can't send the `x-api-key` header, so connect from your server. In Node.js 18 or later:
 
