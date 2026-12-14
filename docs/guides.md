@@ -63,8 +63,10 @@ Token list every minute + whales every 30 seconds + new pairs every minute is ab
 2. **Chart per token:** `GET /tokens/{address}/candles?interval=1h&limit=168` for 7 days in USD.
    For a live view, follow prices with [`/stream/prices`](reference.md#live-price-stream) instead of asking again and again; charts go down to `interval=15s`.
 3. **When you create a market,** write the settlement rule with the token address, the pool (`mainPool` from step 1), the time and the window, e.g. "xRWA's `/tokens/0x02af…/price?at=2026-12-31T12:00:00Z&window=1h&pool=0xd313…` `priceUsd`".
-4. **At settlement time,** call that address. Settle only when `complete` and `settleable` are `true`. If `complete` is false, ask again a minute later; if a flag is set, fall back to your dispute or refund rule.
+4. **At settlement time,** call that address. Settle only when `complete` and `settleable` are `true`. If `complete` is false, ask again a minute later. A flag means don't settle on it (`thin_liquidity`: under $500 in pools; `reference_price`: no Asset Chain pool; `no_price`; `no_usd_route`; `incomplete`), so fall back to your dispute or refund rule.
 5. **Keep the proof:** store the raw body with the `X-AssetClaw-*` signature headers. Anyone can check it later with `GET /signing-key`.
+
+**Small pools move on small trades.** Use a window of an hour or more, and look at `trades` and `warnings` in the answer before you settle.
 
 Settlement needs few requests (one per market), but if you also poll charts for many tokens, ask AssetClaw for a partner key with higher limits.
 
