@@ -61,6 +61,7 @@ Token list every minute + whales every 30 seconds + new pairs every minute is ab
 
 1. **Every token:** `GET /tokens?limit=500` (page with `offset` if `total` is larger). Skip `hidden` tokens (already left out) and think twice about tokens with `thinLiquidity: true` or `priceSource: "reference"`: their price is easy to move or doesn't come from Asset Chain.
 2. **Chart per token:** `GET /tokens/{address}/candles?interval=1h&limit=168` for 7 days in USD.
+   For a live view, follow prices with [`/stream/prices`](reference.md#live-price-stream) instead of asking again and again; charts go down to `interval=15s`.
 3. **When you create a market,** write the settlement rule with the token address, the pool (`mainPool` from step 1), the time and the window, e.g. "xRWA's `/tokens/0x02af…/price?at=2026-12-31T12:00:00Z&window=1h&pool=0xd313…` `priceUsd`".
 4. **At settlement time,** call that address. Settle only when `complete` and `settleable` are `true`. If `complete` is false, ask again a minute later; if a flag is set, fall back to your dispute or refund rule.
 5. **Keep the proof:** store the raw body with the `X-AssetClaw-*` signature headers. Anyone can check it later with `GET /signing-key`.

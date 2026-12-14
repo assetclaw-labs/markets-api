@@ -7,6 +7,7 @@ All endpoints are `GET` and need your key in the `x-api-key` header. Only the he
 - [Account](#account): `/`, `/plans`, `/me`
 - [Tokens](#tokens): `/tokens`, `/tokens/{address}`, `/tokens/{address}/safety`, `/tokens/{address}/unlocks`
 - [Token charts](#token-charts): `/tokens/{address}/candles` (in USD)
+- [Live price stream](#live-price-stream): `/stream/prices`
 - [History and point-in-time](#history-and-point-in-time): `/tokens/{address}?at=`, `/tokens/{address}/history`, `/tokens/{address}/price` (settlement price)
 - [Signed responses](#signed-responses): `/signing-key`, post-quantum signatures
 - [Genesis 625 holder check](#genesis-625-holder-check): `/genesis/holders/{wallet}`
@@ -96,7 +97,7 @@ A token's price chart **in US dollars**, ready to draw: the same chart as the to
 
 | Query | Default | |
 |---|---|---|
-| `interval` | `1h` | `1m`, `5m`, `15m`, `30m`, `1h`, `6h`, `1d` |
+| `interval` | `1h` | `15s`, `30s`, `1m`, `5m`, `15m`, `30m`, `1h`, `6h`, `1d` |
 | `from`, `to` | | Unix seconds, unix ms or ISO date |
 | `limit` | 300 | Max 2000 (the newest `limit` candles between `from` and `to`) |
 | `currency` | `usd` | `usd`, or `quote` for the price in the pair's other token |
@@ -113,6 +114,48 @@ What it does for you: it picks the token's main pair (against USDT first, then U
 ```
 
 Candles only exist for periods with trades: a quiet hour has no candle (carry the last close forward if you draw a line). A token with no pool (`priceSource: reference`) has an empty `data` and a `note`. 5-minute candles are kept 30 days; `1h` and `1d` for the life of the pool.
+
+---
+
+## Live price stream
+
+### `GET /stream/prices`
+Each token's USD price, pushed to you as it changes, so you don't have to keep asking. It is a [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) stream (`text/event-stream`) that stays open.
+
+| Query | Default | |
+|---|---|---|
+| `tokens` | every listed token | Up to 100 comma-separated token addresses |
+
+What you receive:
+
+| Event | When | `data` |
+|---|---|---|
+| `snapshot` | Right after you connect | Every token you follow, as it is now |
+| `prices` | When a token's USD price, `priceSource` or `thinLiquidity` changes (checked every 5 seconds) | Only the tokens that changed |
+| `: ping` (a comment line) | Every 20 seconds | Nothing: it keeps quiet connections open |
+
+Each event's `data` is `{ "body": "<JSON text>", "sig": { "signedAt", "keyId", "sha256", "signature" } }`. Parse `body` to get `{ type, seq, at, data: [ { token, symbol, priceUsd, priceSource, thinLiquidity, liquidityUsd, priceUpdatedAt } ] }`. `sig` is an Ed25519 signature over the same four-line message as [signed responses](#signed-responses), with `body` as the body and this request's path (for example `/v1/stream/prices?tokens=0x...`). `seq` only goes up, so you can tell if an event is missing.
+
+Limits: open streams per key are Free 1, Genesis holder 2, Partner 5 (more opens get `429`). Opening a stream counts as one request. A stream ends after 6 hours, so reconnect when it closes; the first event after reconnecting is a fresh `snapshot`.
+
+Browsers' built-in `EventSource` can't send the `x-api-key` header, so connect from your server. In Node.js 18 or later:
+
+```js
+const res = await fetch("https://api.assetclaw.xyz/v1/stream/prices", { headers: { "x-api-key": process.env.ASSETCLAW_API_KEY } });
+const dec = new TextDecoder(); let buf = "";
+for await (const chunk of res.body) {
+  buf += dec.decode(chunk, { stream: true });
+  let i;
+  while ((i = buf.indexOf("\n\n")) >= 0) {
+    const block = buf.slice(0, i); buf = buf.slice(i + 2);
+    const line = block.split("\n").find((l) => l.startsWith("data: "));
+    if (!line) continue;                       // a ping
+    const { body, sig } = JSON.parse(line.slice(6));
+    const event = JSON.parse(body);            // { type: "snapshot" | "prices", seq, at, data }
+    console.log(event.type, event.data.map((t) => `${t.symbol} $${t.priceUsd}`).join(", "));
+  }
+}
+```
 
 ---
 
@@ -256,7 +299,7 @@ The raw candles of one pool. For a token's own price in dollars, use [`/tokens/{
 
 | Query | |
 |---|---|
-| `interval` | `1m`, `5m`, `15m`, `30m`, `1h` (default), `6h`, `1d` |
+| `interval` | `15s`, `30s`, `1m`, `5m`, `15m`, `30m`, `1h` (default), `6h`, `1d` |
 | `limit` | Default 300, max 2000 |
 | `from`, `to` | Unix seconds, unix ms or ISO date |
 
