@@ -1,6 +1,6 @@
 # Connect your AI agent (buy, sell, bridge)
 
-AssetClaw lets an AI agent **read Asset Chain, get quotes, and buy/sell and bridge on‑chain** — all **non‑custodial**. AssetClaw builds the exact unsigned transaction; your agent signs and broadcasts it with its own wallet. **AssetClaw holds no keys and never moves your funds.**
+AssetClaw lets an AI agent **read Asset Chain, get quotes, and buy/sell and bridge on‑chain** — all **non‑custodial**. AssetClaw builds the exact unsigned transaction; your agent signs it with its own wallet, then sends it itself or lets AssetClaw send the signed steps. **AssetClaw holds no keys and never signs: funds move only when your wallet signs.**
 
 > Agent transactions are in beta and enabled on the server. The read‑only tools (see [Use AssetClaw in AI apps](ai-apps.md)) are always on.
 
@@ -12,7 +12,7 @@ AssetClaw lets an AI agent **read Asset Chain, get quotes, and buy/sell and brid
 ## What your agent needs
 
 1. **A connection** — add the MCP server to your client, or call the REST endpoints.
-2. **A wallet it can sign with.** Because AssetClaw returns *unsigned* transactions, your agent needs its own signing key / wallet infrastructure (a bot wallet, or an agent‑wallet provider such as AgentKit, Privy or Turnkey). This is the piece AssetClaw deliberately does **not** provide — it's what keeps the whole flow non‑custodial.
+2. **A wallet it can sign with.** Because AssetClaw returns *unsigned* transactions, your agent needs its own signing key / wallet infrastructure (a bot wallet, or an agent wallet such as PayBox, Coinbase's Wallet MCP, AgentKit, Privy or Turnkey). This is the piece AssetClaw deliberately does **not** provide — it's what keeps the whole flow non‑custodial.
 3. **Gas and funds** — native **RWA** for gas on Asset Chain (chain `42420`), plus the token you want to trade or bridge.
 
 That's it. There's nothing to deposit with AssetClaw and no custody to grant.
@@ -36,11 +36,28 @@ That's it. There's nothing to deposit with AssetClaw and no custody to grant.
 | `bridge_status` · `GET /api/bridge/status` | Track the transfer and each recipient |
 | `bridge_refund` · `POST /api/bridge/refund` | Build an unsigned refund if a transfer fails or stalls |
 
+**Send (optional)**
+
+| Tool / endpoint | What it does |
+|---|---|
+| `tx_broadcast` · `POST /api/tx/broadcast` | Takes the signed steps of a `filled` build, checks each is exactly the step AssetClaw built, sends them in order (each after the one before confirms) and reports a bridge deposit |
+| `tx_status` · `GET /api/tx/status/:requestId` | Each step's hash and state |
+
+## Which format for which wallet
+
+`swap_build` and `bridge_build` take `format`:
+
+| `format` | For | You get |
+|---|---|---|
+| `calls` (default) | Wallets that fill and send themselves | Ordered `{to, data, value}` steps |
+| `filled` | Sign‑only wallets such as PayBox | Every field set (nonce, gas, fees, chainId), ready to sign; send with `tx_broadcast` |
+| `batch` | EIP‑5792 wallets, Coinbase Wallet MCP `send_calls` | The steps as one batch |
+
 ## The flow
 
 1. **Quote** — `swap_quote` (or `bridge_quote`) to preview route, output and fee.
 2. **Build** — `swap_build` (or `bridge_build`) returns the exact unsigned step(s).
-3. **Sign** — your agent signs and broadcasts each step **in order** with its own wallet, on the stated `chainId`. `amountOutMinimum` protects the fill — a bad price reverts rather than executing.
+3. **Sign** — your agent signs each step **in order** with its own wallet, on the stated `chainId`, and sends it (or hands the signed steps of a `filled` build to `tx_broadcast`). `amountOutMinimum` protects the fill — a bad price reverts rather than executing.
 4. **Track / settle** — for bridges, `bridge_report_deposit` then poll `bridge_status`; refund with `bridge_refund` if needed.
 
 ## Example — buy xRWA with USDT
