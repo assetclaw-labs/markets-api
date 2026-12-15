@@ -1,6 +1,6 @@
 # Use AssetClaw in your AI app (MCP)
 
-Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain in plain words — prices, what's moving, market stats, and how to bridge. No sign‑in, no wallet, no API key. Read‑only, and **AssetClaw never moves your funds.**
+Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain in plain words — prices, what's moving, market stats and bridge quotes. No sign‑in, no API key. Connect an agent wallet too, such as PayBox, and the same chat can bridge across chains and buy or sell on Asset Chain. **AssetClaw holds no keys and never signs: nothing moves until your own wallet signs.**
 
 - **MCP server:** `https://api.assetclaw.xyz/mcp` (Model Context Protocol, Streamable HTTP, stateless)
 - **Auth:** none
@@ -10,7 +10,7 @@ Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain i
 
 1. Open **Settings → Connectors → Add custom connector**.
 2. Name it **AssetClaw**, paste `https://api.assetclaw.xyz/mcp`, choose **No sign‑in**, then **Add**.
-3. You'll see the read‑only tools — allow them when Claude asks.
+3. You'll see AssetClaw's tools — allow them when Claude asks.
 4. Ask a question; Claude answers from live AssetClaw data.
 
 ## ChatGPT
@@ -34,7 +34,21 @@ The same address works in **Cursor, Windsurf, Zed, LM Studio, Goose** and any ot
 | `bridge_routes` | Which chains and tokens are bridgeable |
 | `bridge_quote` | Price preview for a bridge (what arrives after the fee) |
 
-Everything here is read‑only. Nothing moves funds — to act, you connect your own wallet on [assetclaw.xyz](https://assetclaw.xyz).
+These tools only read. To act, either connect your own wallet on [assetclaw.xyz](https://assetclaw.xyz), or add an agent wallet to your chat (next section).
+
+## Bridge, buy and sell from the chat (with PayBox)
+
+PayBox is MoonPay's wallet for AI agents. It signs inside the chat, and AssetClaw sends the signed steps.
+
+1. Add another custom connector: **PayBox**, `https://api.paybox.sh/mcp`. The first time you use it, PayBox opens so you can sign in with your email and a passkey.
+2. Approve the grant: pick your EVM wallet and how much you approve yourself.
+3. Keep a little gas in that wallet on the chain you use (RWA on Asset Chain, BNB on BSC, and so on).
+4. Ask in plain words, for example:
+   - "Use AssetClaw to swap 500 SHALOM for xRWA on Asset Chain from my PayBox EVM wallet. Show me the quote first, then build it in the `filled` format, sign each step with PayBox, send them in order with tx_broadcast."
+   - "Use AssetClaw's Standard route to bridge 0.0005 BNB from BSC to ETH on Base from my PayBox EVM wallet to the same address. Use the `filled` format, send the signed steps with tx_broadcast, then track it until delivered."
+5. Read the summary, then approve each signature in the PayBox window. A swap has three: approval, swap and fee.
+
+Other agent wallets work too: see [Connect your AI agent](agents.md#which-format-for-which-wallet).
 
 ## Ask things like
 
