@@ -36,6 +36,16 @@ That's it. There's nothing to deposit with AssetClaw and no custody to grant.
 | `bridge_status` · `GET /api/bridge/status` | Track the transfer and each recipient |
 | `bridge_refund` · `POST /api/bridge/refund` | Build an unsigned refund if a transfer fails or stalls |
 
+**Perps on Hyperliquid (read‑only)**
+
+| Tool | What it does |
+|---|---|
+| `perp_markets` | Hyperliquid perp markets: mark and oracle price, 24h change, volume, open interest, funding, max leverage |
+| `perp_funding` | One market's funding: current hourly rate, predicted next rate, history up to 7 days |
+| `perp_positions` | An address's public positions, margin used, account value and withdrawable |
+
+Hyperliquid is the perpetuals DEX AssetClaw reads for perp data. These tools only read Hyperliquid's public data: AssetClaw places no perp orders and signs nothing.
+
 **Send (optional)**
 
 | Tool / endpoint | What it does |
