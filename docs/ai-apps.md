@@ -5,6 +5,7 @@ Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain i
 - **MCP server:** `https://api.assetclaw.xyz/mcp` (Model Context Protocol, Streamable HTTP, stateless)
 - **Auth:** none
 - Works with any client that supports MCP.
+- Step-by-step setup for each app: [assetclaw.xyz/ai](https://assetclaw.xyz/ai)
 
 ## Claude
 
@@ -33,6 +34,11 @@ The same address works in **Cursor, Windsurf, Zed, LM Studio, Goose** and any ot
 | `market_overview` | Asset Chain market snapshot |
 | `bridge_routes` | Which chains and tokens are bridgeable |
 | `bridge_quote` | Price preview for a bridge (what arrives after the fee) |
+| `perp_markets` | Hyperliquid perp markets: mark price, 24h change, volume, open interest, funding and max leverage |
+| `perp_funding` | Hyperliquid funding for one market: current, predicted next and up to 7 days of history |
+| `perp_positions` | An address's public Hyperliquid positions and margin summary |
+
+The three `perp_` tools read **Hyperliquid**, the perpetuals DEX AssetClaw uses as its perp reference. They are **read‑only**: AssetClaw places no perp orders, holds no Hyperliquid funds and signs nothing.
 
 These tools only read. To act, either connect your own wallet on [assetclaw.xyz](https://assetclaw.xyz), or add an agent wallet to your chat (next section).
 
@@ -56,6 +62,7 @@ Other agent wallets work too: see [Connect your AI agent](agents.md#which-format
 - "Biggest movers on Asset Chain today."
 - "Quote bridging 100 USDT from Arbitrum to Asset Chain."
 - "How's the Asset Chain market doing?"
+- "What's BTC's funding rate on Hyperliquid?"
 
 ## Build an agent that can also trade
 

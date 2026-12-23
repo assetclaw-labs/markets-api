@@ -11,7 +11,7 @@ It is the same data that powers [AssetClaw Markets](https://assetclaw.xyz/market
 - **Plans and prices:** [docs/plans.md](docs/plans.md)
 - **Every endpoint:** [docs/reference.md](docs/reference.md)
 - **Guides** (wallets, NFT marketplaces, bots, dashboards): [docs/guides.md](docs/guides.md)
-- **Use AssetClaw in your AI app** (Claude, ChatGPT, any MCP client): [docs/ai-apps.md](docs/ai-apps.md)
+- **Use AssetClaw in your AI app** (Claude, ChatGPT, any MCP client): [docs/ai-apps.md](docs/ai-apps.md), or the setup page at [assetclaw.xyz/ai](https://assetclaw.xyz/ai). Includes read-only Hyperliquid perp data.
 - **Connect your AI agent** (non‑custodial buy, sell, bridge): [docs/agents.md](docs/agents.md)
 - **Limits and errors:** [docs/limits-and-errors.md](docs/limits-and-errors.md)
 - **Examples:** [examples/](examples)
