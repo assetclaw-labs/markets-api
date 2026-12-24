@@ -40,7 +40,7 @@ That's it. There's nothing to deposit with AssetClaw and no custody to grant. Pe
 
 | Tool | What it does |
 |---|---|
-| `perp_markets` | Hyperliquid perp markets: mark and oracle price, 24h change, volume, open interest, funding, max leverage |
+| `perp_markets` | Hyperliquid perp markets: mark and oracle price, 24h change, volume, open interest, funding, max leverage. Also Hyperliquid's builder (HIP‑3) markets for stocks, indices, gold, oil and FX: `dex: "list"` lists those dexes, `dex: "xyz"` lists one, and names like `xyz:TSLA` work in every perp tool |
 | `perp_funding` | One Hyperliquid market's funding: current hourly rate, predicted next rate, history up to 7 days |
 | `perp_positions` | An address's public Hyperliquid positions, margin used, account value and withdrawable |
 | `gmx_markets` | GMX v2 (Arbitrum) markets: prices, open interest and room on each side, hourly funding and borrowing, max leverage |
@@ -48,6 +48,8 @@ That's it. There's nothing to deposit with AssetClaw and no custody to grant. Pe
 | `perp_compare_venues` | One trade on both venues: expected fill, fees to open and close (AssetClaw's included), price impact, funding or borrowing over the hold, room for the size, caps and the owner's limits. Returns the cheaper venue and the exact `perp_order` or `gmx_order` call to build it |
 
 These read public data only and sign nothing.
+
+Builder markets trade like any Hyperliquid market and carry AssetClaw's fee. Their deployer adds its own fee on top of Hyperliquid's (about 0.09% taker at the standard rate), and many are isolated margin only, so `perp_set_leverage` sets them as isolated. The emergency close and the daily‑loss limit cover positions on builder dexes too.
 
 **Perps: trade on Hyperliquid**
 
@@ -97,7 +99,7 @@ These read public data only and sign nothing.
 
 **Safety.** Owner‑signed limits are checked before AssetClaw builds an opening order, so an agent can't build past them. `perp_emergency_close` and `gmx_emergency_close` always work, whatever the limits. Privacy funding means the paying wallet isn't linked to the trading account on‑chain; the positions themselves stay public on each venue, and the Privacy route is not a promise of full anonymity.
 
-Example asks: "Compare a $100 ETH long at 3x for a day on Hyperliquid and GMX", "Open a $10 ETH long on GMX at 2x from my main wallet and give me the signing link", "Close everything on Hyperliquid now".
+Example asks: "Compare a $100 ETH long at 3x for a day on Hyperliquid and GMX", "Open a $10 ETH long on GMX at 2x from my main wallet and give me the signing link", "Close everything on Hyperliquid now", "What stock and gold markets can I trade on Hyperliquid?".
 
 **Send (optional)**
 
