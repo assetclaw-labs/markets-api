@@ -83,6 +83,7 @@ These read public data only and sign nothing.
 |---|---|
 | `perp_build_funding_transaction` | Fund a Hyperliquid account from any chain AssetClaw bridges (EVM chains, Solana, TON, TRON) through the Privacy route |
 | `perp_get_funding_status` · `perp_build_account_deposit` | Track the funding, then move the USDC from HyperEVM into the trading balance |
+| `perp_build_arbitrum_deposit` | Move USDC already on Arbitrum (a GMX wallet, a Hyperliquid withdrawal) straight into a Hyperliquid trading balance with Circle's CCTP: an exact approval, then one transfer, about 0.20 USDC. Not private. Hyperliquid's own Arbitrum bridge is an option too (same wallet only, at least 5 USDC) |
 | `gmx_build_funding_transaction` | Fund a GMX account from any chain AssetClaw bridges, as USDC in your own wallet on Arbitrum, privately by default, with no deposit step |
 | `gmx_get_funding_status` | USDC balance, approval and gas on Arbitrum |
 | `gmx_build_payout` | Pay USDC out from Arbitrum, privately, to any wallet on any chain |
