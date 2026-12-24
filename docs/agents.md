@@ -1,6 +1,6 @@
-# Connect your AI agent (buy, sell, bridge)
+# Connect your AI agent (buy, sell, bridge, trade perps)
 
-AssetClaw lets an AI agent **read Asset Chain, get quotes, and buy/sell and bridge on‑chain** — all **non‑custodial**. AssetClaw builds the exact unsigned transaction; your agent signs it with its own wallet, then sends it itself or lets AssetClaw send the signed steps. **AssetClaw holds no keys and never signs: funds move only when your wallet signs.**
+AssetClaw lets an AI agent **read Asset Chain, get quotes, buy/sell and bridge on‑chain, and trade perpetuals on Hyperliquid and GMX** — all **non‑custodial**. AssetClaw builds the exact unsigned transaction; your agent signs it with its own wallet, then sends it itself or lets AssetClaw send the signed steps. **AssetClaw holds no keys and never signs: funds move only when your wallet signs.**
 
 > Agent transactions are in beta and enabled on the server. The read‑only tools (see [Use AssetClaw in AI apps](ai-apps.md)) are always on.
 
@@ -13,9 +13,9 @@ AssetClaw lets an AI agent **read Asset Chain, get quotes, and buy/sell and brid
 
 1. **A connection** — add the MCP server to your client, or call the REST endpoints.
 2. **A wallet it can sign with.** Because AssetClaw returns *unsigned* transactions, your agent needs its own signing key / wallet infrastructure (a bot wallet, or an agent wallet such as PayBox, Coinbase's Wallet MCP, AgentKit, Privy or Turnkey). This is the piece AssetClaw deliberately does **not** provide — it's what keeps the whole flow non‑custodial.
-3. **Gas and funds** — native **RWA** for gas on Asset Chain (chain `42420`), plus the token you want to trade or bridge.
+3. **Gas and funds** — native **RWA** for gas on Asset Chain (chain `42420`), plus the token you want to trade or bridge. For perps, USDC in the trading account: on Hyperliquid, or in your own wallet on Arbitrum for GMX. AssetClaw can fund either from another chain (see below).
 
-That's it. There's nothing to deposit with AssetClaw and no custody to grant.
+That's it. There's nothing to deposit with AssetClaw and no custody to grant. Perp funds stay in your own Hyperliquid account or your own Arbitrum wallet.
 
 ## The tools
 
@@ -36,15 +36,67 @@ That's it. There's nothing to deposit with AssetClaw and no custody to grant.
 | `bridge_status` · `GET /api/bridge/status` | Track the transfer and each recipient |
 | `bridge_refund` · `POST /api/bridge/refund` | Build an unsigned refund if a transfer fails or stalls |
 
-**Perps on Hyperliquid (read‑only)**
+**Perps: market data on both venues (read‑only)**
 
 | Tool | What it does |
 |---|---|
 | `perp_markets` | Hyperliquid perp markets: mark and oracle price, 24h change, volume, open interest, funding, max leverage |
-| `perp_funding` | One market's funding: current hourly rate, predicted next rate, history up to 7 days |
-| `perp_positions` | An address's public positions, margin used, account value and withdrawable |
+| `perp_funding` | One Hyperliquid market's funding: current hourly rate, predicted next rate, history up to 7 days |
+| `perp_positions` | An address's public Hyperliquid positions, margin used, account value and withdrawable |
+| `gmx_markets` | GMX v2 (Arbitrum) markets: prices, open interest and room on each side, hourly funding and borrowing, max leverage |
+| `gmx_positions` | An address's public GMX positions and open orders |
+| `perp_compare_venues` | One trade on both venues: expected fill, fees to open and close (AssetClaw's included), price impact, funding or borrowing over the hold, room for the size, caps and the owner's limits. Returns the cheaper venue and the exact `perp_order` or `gmx_order` call to build it |
 
-Hyperliquid is the perpetuals DEX AssetClaw reads for perp data. These tools only read Hyperliquid's public data: AssetClaw places no perp orders and signs nothing.
+These read public data only and sign nothing.
+
+**Perps: trade on Hyperliquid**
+
+| Tool | What it does |
+|---|---|
+| `perp_order` | Market or limit order, with optional take‑profit and stop‑loss |
+| `perp_replace_order` | Change an open order (price, size) |
+| `perp_plan_twap` | Split a large order into timed slices the agent places one by one |
+| `perp_cancel` | Cancel orders |
+| `perp_set_leverage` | Set leverage and cross or isolated margin for a market |
+| `perp_emergency_close` | Cancel every order and close every position |
+| `perp_approve_agent` | Main wallet approves the agent's own wallet to trade (it can never withdraw) |
+| `perp_approve_builder_fee` | Main wallet approves AssetClaw's 0.05% trading fee, once |
+| `perp_withdraw` | Main wallet withdraws USDC (Hyperliquid's $1 fee), with an optional private payout to another chain |
+| `perp_set_trading_limits` · `perp_get_trading_limits` | Owner caps order size, leverage, daily loss, slippage and markets |
+| `perp_submit` | Sends a signed action to Hyperliquid |
+
+**Perps: trade on GMX v2 (Arbitrum)**
+
+| Tool | What it does |
+|---|---|
+| `gmx_approve_agent` | Main wallet approves the agent's wallet once; GMX enforces the expiry and action cap on‑chain |
+| `gmx_approve_usdc` | The one‑time USDC approval GMX needs |
+| `gmx_order` | Market or limit order, with take‑profit, stop‑loss and TWAP built in. GMX's relay pays the gas in USDC |
+| `gmx_cancel` | Cancel orders |
+| `gmx_emergency_close` | Cancel every order and close every position |
+| `gmx_set_trading_limits` · `gmx_get_trading_limits` | Owner caps order size, leverage, daily loss, slippage and markets |
+| `gmx_submit` · `gmx_order_status` | Send a signed build and track it until it executes |
+
+**Perps: fund and withdraw**
+
+| Tool | What it does |
+|---|---|
+| `perp_build_funding_transaction` | Fund a Hyperliquid account from any chain AssetClaw bridges (EVM chains, Solana, TON, TRON) through the Privacy route |
+| `perp_get_funding_status` · `perp_build_account_deposit` | Track the funding, then move the USDC from HyperEVM into the trading balance |
+| `gmx_build_funding_transaction` | Fund a GMX account from any chain AssetClaw bridges, as USDC in your own wallet on Arbitrum, privately by default, with no deposit step |
+| `gmx_get_funding_status` | USDC balance, approval and gas on Arbitrum |
+| `gmx_build_payout` | Pay USDC out from Arbitrum, privately, to any wallet on any chain |
+
+**How perps trades get signed.** Two ways, on both venues:
+
+1. **The agent's own wallet.** Your main wallet approves it once (`perp_approve_agent` or `gmx_approve_agent`), then the agent signs each order itself. On Hyperliquid the agent can trade but never withdraw; on GMX the approval has an on‑chain expiry and action cap.
+2. **Your main wallet, trade by trade.** Build with your main account and AssetClaw returns a `signLink` to its signing page (`assetclaw.xyz/sign`). You read the trade there and tap Sign. On Hyperliquid the page signs with a trading key kept in your browser, approved once by your main wallet; it can trade but never withdraw.
+
+**Fees.** Every perps order carries AssetClaw's 0.05% fee: Hyperliquid's builder fee (once the account has approved it) and GMX's UI fee. GMX orders also carry the referral code `assetclaw`, which gives the trader GMX's referral discount.
+
+**Safety.** Owner‑signed limits are checked before AssetClaw builds an opening order, so an agent can't build past them. `perp_emergency_close` and `gmx_emergency_close` always work, whatever the limits. Privacy funding means the paying wallet isn't linked to the trading account on‑chain; the positions themselves stay public on each venue, and the Privacy route is not a promise of full anonymity.
+
+Example asks: "Compare a $100 ETH long at 3x for a day on Hyperliquid and GMX", "Open a $10 ETH long on GMX at 2x from my main wallet and give me the signing link", "Close everything on Hyperliquid now".
 
 **Send (optional)**
 
@@ -94,4 +146,4 @@ curl -s -X POST https://api.assetclaw.xyz/api/swap/build \
 
 ---
 
-Chain: Asset Chain (`42420`). Data is as is; not financial advice.
+Chains: Asset Chain (`42420`) for swaps; perps on Hyperliquid and on GMX v2 (Arbitrum). Data is as is; not financial advice. Perpetuals are risky: you can lose all the margin in a position.

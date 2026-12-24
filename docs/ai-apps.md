@@ -1,6 +1,6 @@
 # Use AssetClaw in your AI app (MCP)
 
-Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain in plain words — prices, what's moving, market stats and bridge quotes. No sign‑in, no API key. Connect an agent wallet too, such as PayBox, and the same chat can bridge across chains and buy or sell on Asset Chain. **AssetClaw holds no keys and never signs: nothing moves until your own wallet signs.**
+Add one address to Claude, ChatGPT or any MCP client and ask about Asset Chain in plain words — prices, what's moving, market stats and bridge quotes — plus perp markets on Hyperliquid and GMX. No sign‑in, no API key. Connect an agent wallet too, such as PayBox, and the same chat can bridge across chains, buy or sell on Asset Chain, and trade perps on Hyperliquid and GMX. **AssetClaw holds no keys and never signs: nothing moves until your own wallet signs.**
 
 - **MCP server:** `https://api.assetclaw.xyz/mcp` (Model Context Protocol, Streamable HTTP, stateless)
 - **Auth:** none
@@ -37,8 +37,11 @@ The same address works in **Cursor, Windsurf, Zed, LM Studio, Goose** and any ot
 | `perp_markets` | Hyperliquid perp markets: mark price, 24h change, volume, open interest, funding and max leverage |
 | `perp_funding` | Hyperliquid funding for one market: current, predicted next and up to 7 days of history |
 | `perp_positions` | An address's public Hyperliquid positions and margin summary |
+| `gmx_markets` | GMX v2 (Arbitrum) markets: prices, open interest, hourly funding and borrowing, max leverage |
+| `gmx_positions` | An address's public GMX positions and open orders |
+| `perp_compare_venues` | Compares one trade on Hyperliquid and GMX (fees, price impact, funding over the hold, room, limits) and names the cheaper venue |
 
-The three `perp_` tools read **Hyperliquid**, the perpetuals DEX AssetClaw uses as its perp reference. They are **read‑only**: AssetClaw places no perp orders, holds no Hyperliquid funds and signs nothing.
+The perp data tools read **Hyperliquid** and **GMX v2 on Arbitrum**. They only read public data and sign nothing. Perps trading on both venues is in [Connect your AI agent](agents.md#the-tools).
 
 These tools only read. To act, either connect your own wallet on [assetclaw.xyz](https://assetclaw.xyz), or add an agent wallet to your chat (next section).
 
@@ -63,10 +66,11 @@ Other agent wallets work too: see [Connect your AI agent](agents.md#which-format
 - "Quote bridging 100 USDT from Arbitrum to Asset Chain."
 - "How's the Asset Chain market doing?"
 - "What's BTC's funding rate on Hyperliquid?"
+- "Compare holding an ETH long on GMX and Hyperliquid for a day."
 
 ## Build an agent that can also trade
 
-The same server exposes non‑custodial **buy/sell and bridge** tools your agent signs itself. See **[Connect your AI agent](agents.md)**.
+The same server exposes non‑custodial **buy/sell, bridge and perps trading** tools (Hyperliquid and GMX) that your agent or your own wallet signs. See **[Connect your AI agent](agents.md)**.
 
 ---
 
